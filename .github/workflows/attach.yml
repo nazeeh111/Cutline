@@ -1,0 +1,32 @@
+name: Attach Cutline v0.1.0 assets
+on:
+  push:
+    branches: [codex/release-v0.1.0]
+permissions:
+  contents: write
+jobs:
+  attach:
+    if: github.repository == 'nazeeh111/Cutline'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify approved release files
+        run: |
+          set -eu
+          echo '9e054cec007f0539fdd56a4b94eb1bb03b2d21bc3045573089fb8c818f49317e  SHA256SUMS' | sha256sum -c -
+          sha256sum -c SHA256SUMS
+      - name: Upload only missing files to the matching draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          info=$(gh release view v0.1.0 --repo nazeeh111/Cutline --json isDraft,targetCommitish,assets)
+          echo "$info" | jq -e '.isDraft and .targetCommitish=="37129b3cdb894996f50ae95b4e79fd3bfceb7891"'
+          for file in SHA256SUMS cutline.pyz cutline_studio-0.1.0-py3-none-any.whl install.sh install.ps1 lesson.mp4 lesson-editable.zip conversation.mp4 conversation-editable.zip; do
+            if ! echo "$info" | jq -e --arg name "$file" '.assets | any(.name == $name)' >/dev/null; then
+              gh release upload v0.1.0 --repo nazeeh111/Cutline "$file"
+            fi
+          done
