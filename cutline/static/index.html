@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Cutline</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 36 28" aria-hidden="true"><path d="M3 4h14l-5 9H3zm16 0h14v9H14zM3 15h18l-5 9H3zm20 0h10v9H18z" fill="currentColor"/></svg>
+      Cutline
+    </div>
+    <span class="divider"></span>
+    <h1 id="title">Opening project…</h1>
+    <span class="grow"></span>
+    <span id="revision" class="meta"></span>
+    <button id="undo" title="Undo (⌘Z or Ctrl+Z)" data-icon="undo" disabled>Undo</button>
+    <button id="render" class="primary" data-icon="export" disabled>Render</button>
+  </header>
+
+  <main>
+    <section id="transcript">
+      <div class="bar">
+        <h2>Transcript</h2><span class="meta" id="count"></span>
+        <span class="grow"></span>
+        <button id="find" data-icon="search" title="Search transcript" aria-label="Search transcript"></button>
+      </div>
+      <input id="search" type="search" placeholder="Find a phrase" aria-label="Find a phrase" hidden>
+      <div id="lines" class="scroll"></div>
+      <div class="foot">
+        <button id="correct" data-icon="edit" disabled>Correct caption</button>
+        <span class="grow"></span>
+        <button id="follow" aria-pressed="true" title="Follow playback in the transcript" data-icon="follow">Follow</button>
+      </div>
+    </section>
+
+    <section id="monitor">
+      <div class="bar">
+        <h2>Program</h2>
+        <span class="grow"></span>
+        <span id="format" class="meta"></span>
+        <span class="meta">Proxy</span>
+      </div>
+      <div id="screen">
+        <video playsinline preload="auto" aria-label="Edited program"></video>
+        <span id="loading" role="status">Opening project…</span>
+      </div>
+      <input type="range" id="position" min="0" max="1" value="0" aria-label="Playhead frame">
+      <div class="transport">
+        <div class="times"><output id="time">00:00:00:00</output><span id="duration" class="meta"></span></div>
+        <div>
+          <button id="prev" data-icon="prev" title="Previous frame (←)" aria-label="Previous frame"></button>
+          <button id="play" data-icon="play" title="Play (Space)" aria-label="Play" disabled></button>
+          <button id="next" data-icon="next" title="Next frame (→)" aria-label="Next frame"></button>
+        </div>
+        <div>
+          <button id="mute" data-icon="sound" aria-label="Mute" title="Mute"></button>
+          <button id="full" data-icon="full" aria-label="Full screen" title="Full screen"></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="inspector">
+      <div class="bar"><h2>Inspector</h2><span class="grow"></span><span class="meta" id="kind"></span></div>
+      <div class="scroll" id="controls" hidden>
+        <div id="selection">
+          <h3 id="name"></h3>
+          <span class="mono" id="span"></span>
+          <div id="protection" class="row">
+            <span id="locks"></span><button id="lock">Lock group</button>
+          </div>
+        </div>
+        <form id="trim">
+          <div class="row"><h3>Ripple trim</h3><span class="meta" id="length"></span></div>
+          <div class="row">
+            <label>From start<input type="number" name="head" min="0" value="0" required></label>
+            <label>From end<input type="number" name="tail" min="0" value="0" required></label>
+          </div>
+          <div class="row">
+            <button class="raised" data-icon="trim">Preview trim</button>
+            <button id="remove" type="button" data-icon="remove" aria-label="Remove group" title="Preview removal of linked group"></button>
+          </div>
+        </form>
+        <form id="grade">
+          <div class="row">
+            <label for="brightness">Brightness</label>
+            <output class="mono" for="brightness" id="value"></output>
+          </div>
+          <input id="brightness" type="range" min="-0.30" max="0.30" step="0.01" value="0">
+          <button class="raised" disabled>Review grade</button>
+        </form>
+        <div id="identity">
+          <h3>Source</h3>
+          <p id="source"></p>
+          <p id="mapping" class="mono"></p>
+          <details><summary>SHA-256</summary><p id="hash" class="mono"></p></details>
+          <details id="evidence"><summary>First cut evidence</summary><div id="metrics"></div></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section id="timeline">
+    <div class="bar">
+      <h2>Timeline</h2>
+      <span id="trackCount" class="meta"></span>
+      <span id="protectedCount" class="meta"></span>
+      <span class="grow"></span>
+      <button id="less" data-icon="minus" title="Zoom out" aria-label="Zoom out"></button>
+      <input id="zoom" type="range" min="0" max="6" step="0.25" value="0" aria-label="Timeline zoom">
+      <button id="more" data-icon="plus" title="Zoom in" aria-label="Zoom in"></button>
+      <button id="fit" data-icon="fit" title="Fit timeline" aria-label="Fit timeline"></button>
+    </div>
+    <div id="lanes" class="scroll">
+      <div id="tracks">
+        <div id="labels"></div>
+        <div id="board"><div id="ruler"></div><div id="rows"></div><div id="needle"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="correction">
+    <form>
+      <h2>Correct caption</h2>
+      <p>Adjust the text or its timing within the recorded passage. Recorded speech stays intact.</p>
+      <textarea aria-label="Caption" required rows="4"></textarea>
+      <div class="row">
+        <label>Timeline start (frame)<input id="cueStart" type="number" min="0" required></label>
+        <label>Length (frames)<input id="cueLength" type="number" min="1" required></label>
+      </div>
+      <div class="actions"><button type="button" data-close>Cancel</button><button class="primary">Review change</button></div>
+    </form>
+  </dialog>
+  <dialog id="review">
+    <h2 id="action"></h2><p id="description"></p>
+    <div id="impact" class="scroll"></div>
+    <div class="actions"><button data-close>Cancel</button><button id="apply" class="primary">Apply edit</button></div>
+  </dialog>
+  <div id="notice" role="status" hidden><span></span><button data-icon="close" aria-label="Dismiss"></button></div>
+</body>
+</html>
