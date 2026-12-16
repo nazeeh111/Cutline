@@ -17,6 +17,8 @@ def render(p, root, output, *, proxy=False):
         raise ValueError("Use .mov or .mp4")
     if output in [(root / s["path"]).resolve() for s in p["sources"].values()]:
         raise ValueError("Refusing to overwrite a source")
+    master = output.suffix.lower() == ".mov" and not proxy
+    pixfmt = "yuv422p10le" if master else "yuv420p"
     w, h = p["width"], p["height"]
     if proxy and w > 854:
         h, w = round(h * 854 / w / 2) * 2, 854
@@ -52,7 +54,7 @@ def render(p, root, output, *, proxy=False):
                 f = (
                     f"[{k}:v:0]setpts=PTS-STARTPTS,fps={rate},trim=start_frame={i}:end_frame={i + b - a},"
                     f"setpts=PTS-STARTPTS,scale={sw}:{sh}:force_original_aspect_ratio=decrease:force_divisible_by=2,"
-                    f"pad={sw}:{sh}:(ow-iw)/2:(oh-ih)/2,crop={w}:{h},setsar=1,format=yuv420p"
+                    f"pad={sw}:{sh}:(ow-iw)/2:(oh-ih)/2,crop={w}:{h},setsar=1,format={pixfmt}"
                 )
                 if grade:
                     f += f",eq=brightness={grade}"
@@ -100,7 +102,6 @@ def render(p, root, output, *, proxy=False):
             else f"anullsrc=r={SR}:cl=stereo"
         )
         graph.append(f + f",apad=whole_len={n},atrim=end_sample={n},asetpts=N/SR/TB[a]")
-        master = output.suffix.lower() == ".mov" and not proxy
         codec = (
             [
                 "-c:v",

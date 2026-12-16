@@ -1,0 +1,153 @@
+{
+  "ok": true,
+  "errors": [],
+  "sha256": "9dfbdec1d5f7c8a4906b89863d34daca17d715505f1f51c98d687db920d19c2a",
+  "rate": "25/1",
+  "frames": 574,
+  "decoded_samples": 1102080,
+  "expected_samples": 1102080,
+  "checks": [
+    {
+      "id": "step1.picture",
+      "locks": [],
+      "frames": 2,
+      "max_luma_mae": 4.019,
+      "boundaries": [
+        0,
+        136
+      ]
+    },
+    {
+      "id": "step1.dialogue",
+      "locks": [],
+      "anchors": [
+        {
+          "sample": 28800,
+          "lag": 0,
+          "correlation": 1.0
+        },
+        {
+          "sample": 135680,
+          "lag": 0,
+          "correlation": 1.0
+        },
+        {
+          "sample": 199360,
+          "lag": 0,
+          "correlation": 1.0
+        }
+      ]
+    },
+    {
+      "id": "step2.picture",
+      "locks": [],
+      "frames": 2,
+      "max_luma_mae": 4.152,
+      "boundaries": [
+        137,
+        318
+      ]
+    },
+    {
+      "id": "step2.dialogue",
+      "locks": [],
+      "anchors": [
+        {
+          "sample": 306240,
+          "lag": 0,
+          "correlation": 1.0
+        },
+        {
+          "sample": 485120,
+          "lag": 0,
+          "correlation": 1.0
+        },
+        {
+          "sample": 568000,
+          "lag": 0,
+          "correlation": 1.0
+        }
+      ]
+    },
+    {
+      "id": "step3.picture",
+      "locks": [
+        "demonstration"
+      ],
+      "frames": 135,
+      "max_luma_mae": 0.064,
+      "boundaries": [
+        319,
+        453
+      ]
+    },
+    {
+      "id": "step3.dialogue",
+      "locks": [
+        "demonstration"
+      ],
+      "anchors": [
+        {
+          "sample": 679680,
+          "lag": 0,
+          "correlation": 1.0
+        },
+        {
+          "sample": 722880,
+          "lag": 0,
+          "correlation": 1.0
+        },
+        {
+          "sample": 828480,
+          "lag": 0,
+          "correlation": 1.0
+        }
+      ],
+      "protected_samples_scanned": 259200
+    },
+    {
+      "id": "step4.picture",
+      "locks": [],
+      "frames": 2,
+      "max_luma_mae": 4.106,
+      "boundaries": [
+        454,
+        573
+      ]
+    },
+    {
+      "id": "step4.dialogue",
+      "locks": [],
+      "anchors": [
+        {
+          "sample": 934080,
+          "lag": 0,
+          "correlation": 1.0
+        },
+        {
+          "sample": 996480,
+          "lag": 0,
+          "correlation": 0.99999
+        },
+        {
+          "sample": 1025280,
+          "lag": 0,
+          "correlation": 1.0
+        }
+      ]
+    }
+  ],
+  "native": "reopened.v3",
+  "reopened": {
+    "reopened.otio": "unchanged",
+    "shotcut.otio": "unchanged"
+  },
+  "protected": [
+    "step3.picture",
+    "step3.dialogue",
+    "step3.captions.0"
+  ],
+  "rejected_edits": [
+    "step3.picture: protected by ['demonstration']"
+  ]
+}

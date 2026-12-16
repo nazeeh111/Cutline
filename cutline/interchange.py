@@ -13,8 +13,8 @@ from pathlib import Path
 
 import opentimelineio as otio
 
-from .media import AUDIO, TRACKS
 from .compiler import validate
+from .media import AUDIO, TRACKS
 
 RT = otio.opentime.RationalTime
 TR = otio.opentime.TimeRange
@@ -313,12 +313,12 @@ def reconcile(local, base_path, incoming_path):
         if here is None or (there is None and here != b):
             conflicts.append(f"{cid}: delete versus edit")
             continue
-        if there is None:
-            merged["clips"].remove(here)
-            continue
         src = b.get("source")
         if src and local["sources"].get(src, {}).get("sha256") != base["sources"][src]["sha256"]:
             conflicts.append(f"{cid}: original media replaced locally")
+            continue
+        if there is None:
+            merged["clips"].remove(here)
             continue
         keys = ("start", "length", "in", "source", "track", "group")
         if (

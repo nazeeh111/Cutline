@@ -1,0 +1,324 @@
+{
+  "ok": true,
+  "errors": [],
+  "sha256": "86396fc7f4e3c4791e96a7f0d21af915eb54d70f8f26639060eeabc142d5af77",
+  "rate": "24/1",
+  "frames": 634,
+  "decoded_samples": 1268000,
+  "expected_samples": 1268000,
+  "checks": [
+    {
+      "id": "place.picture",
+      "locks": [],
+      "frames": 2,
+      "max_luma_mae": 0.106,
+      "boundaries": [
+        0,
+        71
+      ]
+    },
+    {
+      "id": "place.dialogue",
+      "locks": [],
+      "anchors": [
+        {
+          "sample": 43200,
+          "lag": 0,
+          "correlation": 0.99984
+        },
+        {
+          "sample": 86400,
+          "lag": 0,
+          "correlation": 0.99993
+        },
+        {
+          "sample": 139200,
+          "lag": 0,
+          "correlation": 0.99913
+        }
+      ]
+    },
+    {
+      "id": "heart.picture",
+      "locks": [
+        "quote"
+      ],
+      "frames": 55,
+      "max_luma_mae": 1.675,
+      "boundaries": [
+        72,
+        126
+      ]
+    },
+    {
+      "id": "heart.dialogue",
+      "locks": [
+        "quote"
+      ],
+      "anchors": [
+        {
+          "sample": 168000,
+          "lag": 0,
+          "correlation": 0.99966
+        },
+        {
+          "sample": 185467,
+          "lag": 0,
+          "correlation": 0.99951
+        },
+        {
+          "sample": 217334,
+          "lag": 0,
+          "correlation": 0.99952
+        }
+      ],
+      "protected_samples_scanned": 110000
+    },
+    {
+      "id": "reply.picture",
+      "locks": [],
+      "frames": 2,
+      "max_luma_mae": 10.976,
+      "boundaries": [
+        127,
+        163
+      ]
+    },
+    {
+      "id": "reply.dialogue",
+      "locks": [],
+      "anchors": [
+        {
+          "sample": 254000,
+          "lag": 0,
+          "correlation": 0.99341
+        },
+        {
+          "sample": 293067,
+          "lag": 0,
+          "correlation": 0.99811
+        },
+        {
+          "sample": 312934,
+          "lag": 0,
+          "correlation": 0.99676
+        }
+      ]
+    },
+    {
+      "id": "earth.picture",
+      "locks": [],
+      "frames": 2,
+      "max_luma_mae": 11.765,
+      "boundaries": [
+        164,
+        211
+      ]
+    },
+    {
+      "id": "earth.dialogue",
+      "locks": [],
+      "anchors": [
+        {
+          "sample": 337600,
+          "lag": 0,
+          "correlation": 0.99993
+        },
+        {
+          "sample": 360000,
+          "lag": 0,
+          "correlation": 0.99946
+        },
+        {
+          "sample": 396800,
+          "lag": 0,
+          "correlation": 0.99886
+        }
+      ]
+    },
+    {
+      "id": "reply2.picture",
+      "locks": [],
+      "frames": 2,
+      "max_luma_mae": 12.086,
+      "boundaries": [
+        212,
+        240
+      ]
+    },
+    {
+      "id": "reply2.dialogue",
+      "locks": [],
+      "anchors": [
+        {
+          "sample": 424000,
+          "lag": 0,
+          "correlation": 0.99032
+        },
+        {
+          "sample": 448134,
+          "lag": 0,
+          "correlation": 0.99726
+        },
+        {
+          "sample": 467467,
+          "lag": 0,
+          "correlation": 0.99724
+        }
+      ]
+    },
+    {
+      "id": "threat.picture",
+      "locks": [],
+      "frames": 2,
+      "max_luma_mae": 10.243,
+      "boundaries": [
+        241,
+        296
+      ]
+    },
+    {
+      "id": "threat.dialogue",
+      "locks": [],
+      "anchors": [
+        {
+          "sample": 510800,
+          "lag": 0,
+          "correlation": 0.99958
+        },
+        {
+          "sample": 548134,
+          "lag": 0,
+          "correlation": 0.99868
+        },
+        {
+          "sample": 566267,
+          "lag": 0,
+          "correlation": 0.99961
+        }
+      ]
+    },
+    {
+      "id": "pause.picture",
+      "locks": [
+        "reaction"
+      ],
+      "frames": 144,
+      "max_luma_mae": 1.754,
+      "boundaries": [
+        297,
+        440
+      ]
+    },
+    {
+      "id": "pause.dialogue",
+      "locks": [
+        "reaction"
+      ],
+      "anchors": [
+        {
+          "sample": 642000,
+          "lag": 0,
+          "correlation": 0.99919
+        },
+        {
+          "sample": 690000,
+          "lag": 0,
+          "correlation": 0.99901
+        },
+        {
+          "sample": 819600,
+          "lag": 0,
+          "correlation": 0.99982
+        }
+      ],
+      "protected_samples_scanned": 288000
+    },
+    {
+      "id": "sorry.picture",
+      "locks": [
+        "quote"
+      ],
+      "frames": 121,
+      "max_luma_mae": 0.258,
+      "boundaries": [
+        441,
+        561
+      ]
+    },
+    {
+      "id": "sorry.dialogue",
+      "locks": [
+        "quote"
+      ],
+      "anchors": [
+        {
+          "sample": 915600,
+          "lag": 0,
+          "correlation": 0.99895
+        },
+        {
+          "sample": 1001067,
+          "lag": 0,
+          "correlation": 0.99967
+        },
+        {
+          "sample": 1067334,
+          "lag": 0,
+          "correlation": 0.9999
+        }
+      ],
+      "protected_samples_scanned": 242000
+    },
+    {
+      "id": "hold.picture",
+      "locks": [],
+      "frames": 2,
+      "max_luma_mae": 12.025,
+      "boundaries": [
+        562,
+        633
+      ]
+    },
+    {
+      "id": "hold.dialogue",
+      "locks": [],
+      "anchors": [
+        {
+          "sample": 1167200,
+          "lag": 0,
+          "correlation": 0.99991
+        },
+        {
+          "sample": 1176800,
+          "lag": 0,
+          "correlation": 0.99994
+        },
+        {
+          "sample": 1220000,
+          "lag": 0,
+          "correlation": 0.99958
+        }
+      ]
+    }
+  ],
+  "native": "edit.v3",
+  "reopened": {
+    "reopened.otio": "unchanged",
+    "shotcut.otio": "unchanged"
+  },
+  "protected": [
+    "heart.picture",
+    "heart.dialogue",
+    "heart.captions.0",
+    "pause.picture",
+    "pause.dialogue",
+    "pause.captions.0",
+    "sorry.picture",
+    "sorry.dialogue",
+    "sorry.captions.0"
+  ],
+  "rejected_edits": [
+    "heart.picture: protected by ['quote']"
+  ]
+}

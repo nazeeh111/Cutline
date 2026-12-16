@@ -3,7 +3,7 @@
 import json
 import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
+from importlib.resources import files
 from threading import RLock
 from urllib.parse import urlsplit
 
@@ -83,9 +83,7 @@ class Handler(BaseHTTPRequestHandler):
         }
         if path in static and not post:
             name, mime = static[path]
-            return self.send(
-                (Path(__file__).parent / "static" / name).read_bytes(), mime
-            )
+            return self.send((files("cutline") / "static" / name).read_bytes(), mime)
         project = self.server.project
         if path == "/preview.mp4" and not post:
             with self.server.lock:

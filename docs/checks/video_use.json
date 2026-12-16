@@ -1,0 +1,21 @@
+{
+  "workflow": "video_use",
+  "elapsed_seconds": 154.513,
+  "frames": 145,
+  "wrong_frames": 0,
+  "protected_picture": true,
+  "picture_time_error_ms": 21.328,
+  "samples_from_picture": [
+    0,
+    0,
+    0,
+    1280,
+    1280,
+    1280,
+    2944,
+    2944,
+    2944
+  ],
+  "min_correlation": 0.9462,
+  "passed": false
+}

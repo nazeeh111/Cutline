@@ -22,11 +22,60 @@ def offset(reference, decoded, at, radius=4800):
         len(x) - 1 : len(y)
     ]
     power = np.r_[0, np.cumsum(y * y)]
-    corr /= np.linalg.norm(x) * np.sqrt(
-        np.maximum(1e-10, power[len(x) :] - power[: -len(x)])
-    )
+    # Pearson correlation requires centering both windows. Low-frequency
+    # ambience can otherwise dominate the denominator and reject aligned speech.
+    total = np.r_[0, np.cumsum(y)]
+    dc = (total[len(x) :] - total[: -len(x)]) ** 2 / len(x)
+    variance = power[len(x) :] - power[: -len(x)] - dc
+    corr /= np.linalg.norm(x) * np.sqrt(np.maximum(1e-10, variance))
     k = int(corr.argmax())
     return dict(sample=at, lag=k + a - at, correlation=round(float(corr[k]), 5))
+
+
+def audio_clock(film):
+    data = json.loads(
+        run(
+            "ffprobe",
+            "-v",
+            "error",
+            "-select_streams",
+            "a:0",
+            "-show_frames",
+            "-show_streams",
+            "-show_entries",
+            "stream=sample_rate,time_base:frame=best_effort_timestamp,nb_samples",
+            "-of",
+            "json",
+            film,
+        )
+    )
+    stream = data["streams"][0]
+    if int(stream["sample_rate"]) != 48000:
+        raise ValueError("Expected 48 kHz output")
+    scale = Fraction(stream["time_base"]) * 48000
+    total = 0
+    for f in data["frames"]:
+        error = int(f["best_effort_timestamp"]) * scale - total
+        if abs(error) > 1:
+            return f"Audio timestamp off by {error} samples at {total}"
+        total += int(f["nb_samples"])
+    if not total:
+        return "Empty output audio"
+
+
+def damaged(x, y):
+    """Scan contiguous 20 ms windows to catch interior losses between sync anchors."""
+    for start in range(0, len(x), 960):
+        a = x[start : start + 960].astype(float)
+        b = y[start : start + 960].astype(float)
+        if len(b) != len(a):
+            return start
+        if np.sqrt(np.mean(a * a)) < 0.0005:
+            continue
+        scale = np.linalg.norm(a) * np.linalg.norm(b)
+        if scale < 1e-12 or np.dot(a, b) / scale < 0.5:
+            return start
+    return None
 
 
 def verify(p, root, film):
@@ -53,12 +102,17 @@ def verify(p, root, film):
     timebase = Fraction(stream["time_base"])
     stamps = [int(f["best_effort_timestamp"]) * timebase for f in meta["frames"]]
     errors = []
+    clock_error = audio_clock(film)
+    if clock_error:
+        errors.append(clock_error)
     if len(stamps) != n or any(
         abs(t - i / rate) > timebase / 2 for i, t in enumerate(stamps)
     ):
         errors.append("Incorrect presentation clock or frame count")
     if (stream["width"], stream["height"]) != (p["width"], p["height"]):
         errors.append("Wrong dimensions")
+    if len(stamps) != n:
+        return {"ok": False, "errors": errors}
     movie = pictures(film, p["rate"], 0, n)
     decoded = pcm(film)
     if not samples(p, n) - 1 <= len(decoded) <= samples(p, n) + 2048:
@@ -106,6 +160,14 @@ def verify(p, root, film):
                 if hit:
                     anchors.append(hit)
             check.update(anchors=anchors)
+            if c["locks"]:
+                start = samples(p, a)
+                gap = damaged(audio, decoded[start : start + len(audio)])
+                check["protected_samples_scanned"] = len(audio) if gap is None else gap
+                if gap is not None:
+                    errors.append(
+                        f"{c['id']} protected audio mismatch at sample {start + gap}"
+                    )
             if not anchors or any(
                 abs(z["lag"]) > 2 or z["correlation"] < 0.72 for z in anchors
             ):

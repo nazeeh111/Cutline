@@ -1,0 +1,21 @@
+{
+  "workflow": "cutline",
+  "elapsed_seconds": 125.872,
+  "frames": 145,
+  "wrong_frames": 0,
+  "protected_picture": true,
+  "picture_time_error_ms": 0.0,
+  "samples_from_picture": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "min_correlation": 0.8874,
+  "passed": true
+}

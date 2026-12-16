@@ -10,30 +10,30 @@ from cutline.interchange import export_otio, reconcile
 
 
 def fixture():
-    p = dict(
-        version=1,
-        title="Outside edit",
-        rate="30000/1001",
-        sample_rate=48000,
-        width=1280,
-        height=720,
-        clips=[],
-        sources={
-            "vid": dict(path="cam.mp4", sha256="3" * 64, frames=210, samples=340000),
-            "mic": dict(path="speech.wav", sha256="2" * 64, frames=0, samples=340000),
+    p = {
+        "version": 1,
+        "title": "Outside edit",
+        "rate": "30000/1001",
+        "sample_rate": 48000,
+        "width": 1280,
+        "height": 720,
+        "clips": [],
+        "sources": {
+            "vid": {"path": "cam.mp4", "sha256": "3" * 64, "frames": 210, "samples": 340000},
+            "mic": {"path": "speech.wav", "sha256": "2" * 64, "frames": 0, "samples": 340000},
         },
-    )
+    }
     for i, name in enumerate(("quote", "answer")):
         for kind, src in (("picture", "vid"), ("dialogue", "mic"), ("captions", None)):
-            clip = dict(
-                id=f"{name}.{kind}",
-                track=kind,
-                group=name,
-                start=55 * i,
-                length=50,
-                source=src,
-                locks=["quote"] if not i else [],
-            )
+            clip = {
+                "id": f"{name}.{kind}",
+                "track": kind,
+                "group": name,
+                "start": 55 * i,
+                "length": 50,
+                "source": src,
+                "locks": ["quote"] if not i else [],
+            }
             clip["in"] = {"picture": 10 + 60 * i, "dialogue": 12003 + 100000 * i, "captions": 0}[
                 kind
             ]
@@ -65,7 +65,7 @@ class Exchange(unittest.TestCase):
         self.assertEqual(audio.start_time.rate, 48000)
         self.assertEqual(audio.duration.value, 50)
         self.assertEqual(audio.duration.rate, 30000 / 1001)
-        self.assertEqual(self.merge(), dict(project=self.p, warnings=[], conflicts=[]))
+        self.assertEqual(self.merge(), {"project": self.p, "warnings": [], "conflicts": []})
 
     def test_three_way(self):
         local = deepcopy(self.p)
@@ -84,6 +84,17 @@ class Exchange(unittest.TestCase):
         local["clips"][3]["in"] = 70
         local["sources"]["vid"]["sha256"] = "4" * 64
         self.assertTrue(self.merge(local)["conflicts"])
+
+    def test_delete_vs_source_replacement(self):
+        # Delete the last dialogue clip and its preceding gap. The source
+        # replacement lines up perfectly, leaving all clip frames unchanged.
+        del self.timeline.tracks[1][1:]
+        self.assertFalse(self.merge()["conflicts"])
+        local = deepcopy(self.p)
+        local["sources"]["mic"]["sha256"] = "8" * 64
+        result = self.merge(local)
+        self.assertIn("original media replaced locally", result["conflicts"][0])
+        self.assertEqual(result["project"], local)
 
     def test_unknown_metadata_roundtrip(self):
         old = self.timeline

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Send OTIO picture and audio through the real Auto-Editor CLI.
 
 A v3 timeline has no stable clip IDs. The mapping is by track and clip

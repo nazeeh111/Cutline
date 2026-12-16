@@ -25,6 +25,8 @@ from .media import (
 
 def validate(p, root=None):
     fps = Fraction(p["rate"])
+    if str(p["rate"]) not in (str(fps), f"{fps.numerator}/{fps.denominator}"):
+        raise ValueError("Use a canonical rational frame rate")
     if not 1 <= fps <= 120 or p["sample_rate"] != SR:
         raise ValueError("Unsupported clock")
     for n in (p["width"], p["height"]):
@@ -103,6 +105,25 @@ def mapping(p):
             ]
         else:
             r["text"] = c["text"]
+        if c["track"] == "captions":
+            # Text follows the recorded group without claiming word-level alignment.
+            link = next(
+                (
+                    x
+                    for x in p["clips"]
+                    if x["track"] == "dialogue"
+                    and x["group"] == c["group"]
+                    and x["start"] <= a
+                    and x["start"] + x["length"] >= b
+                ),
+                None,
+            )
+            if link:
+                r["dialogue_sha256"] = p["sources"][link["source"]]["sha256"]
+                r["dialogue_samples"] = [
+                    link["in"] + samples(p, t) - samples(p, link["start"])
+                    for t in (a, b)
+                ]
         yield r
 
 
@@ -122,7 +143,9 @@ def compile_brief(brief, root):
     )
     for key, name in brief["sources"].items():
         p["sources"][key] = probe(file_at(root, name), name, fps)
-    original = next(s for s in p["sources"].values() if s["frames"])
+    original = next((s for s in p["sources"].values() if s["frames"]), None)
+    if not original:
+        raise ValueError("Supply at least one camera source")
     p.update(
         width=brief.get("width", original["width"]),
         height=brief.get("height", original["height"]),
@@ -389,11 +412,37 @@ def changes(old, new):
             yield dict(id=k, before=bounds(x), after=bounds(y))
 
 
+def breaks(p, wave, start, length, parts):
+    """Approximate cue boundaries from supplied text and nearby quiet frames."""
+    if len(parts) > length:
+        raise ValueError("More cues than frames")
+    weights = [len(x.split()) for x in parts]
+    edges = [start]
+    radius = max(1, round(Fraction(p["rate"]) / 3))
+    for j in range(1, len(parts)):
+        target = start + round(length * sum(weights[:j]) / sum(weights))
+        low = max(edges[-1] + 1, target - radius)
+        high = min(start + length - len(parts) + j, target + radius)
+        if low > high:
+            raise ValueError("Insufficient space between cues")
+
+        def cost(f):
+            at = samples(p, f) - samples(p, start)
+            return (
+                float(np.mean(np.abs(wave[max(0, at - 960) : at + 960])))
+                + 0.002 * abs(f - target) / radius
+            )
+
+        edges.append(min(range(low, high + 1), key=cost))
+    return edges + [start + length]
+
+
 def revise(project, op, root):
     """Pure proposal. A rejected transaction never returns a partially altered project."""
     p = copy.deepcopy(project)
-    kind = op["op"]
+    root = Path(root)
     try:
+        kind = op["op"]
         if kind == "replace":
             _replace(p, op, root)
         else:
@@ -415,6 +464,48 @@ def revise(project, op, root):
             elif kind == "grade" and c["track"] == "picture":
                 c["grade"] = float(op["grade"])
                 c["locks"].append("grade")
+            elif kind == "realign" and c["track"] == "captions":
+                # Corrected text comes exclusively from the caller. Bind new cues
+                # to local energy minima while preserving the recorded utterance.
+                parts = op["lines"]
+                if not parts or any(
+                    not isinstance(t, str) or not t.strip() for t in parts
+                ):
+                    raise ValueError("Supply one or more corrected lines")
+                speech = next(
+                    (
+                        x
+                        for x in p["clips"]
+                        if x["group"] == c["group"] and x["track"] == "dialogue"
+                    ),
+                    None,
+                )
+                if not speech:
+                    raise ValueError("No linked recording")
+                src = p["sources"][speech["source"]]
+                path = file_at(root, src["path"])
+                if sha(path) != src["sha256"]:
+                    raise ValueError("Recording changed")
+                start = c["start"]
+                first = speech["in"] + samples(p, start) - samples(p, speech["start"])
+                if (
+                    first < speech["in"]
+                    or start + c["length"] > speech["start"] + speech["length"]
+                ):
+                    raise ValueError("Caption outside recording")
+                wave = pcm(path)[first : first + span(p, c)]
+                edges = breaks(p, wave, start, c["length"], parts)
+                p["clips"].remove(c)
+                for j, (a, b, line) in enumerate(zip(edges, edges[1:], parts)):
+                    p["clips"].append(
+                        {
+                            **c,
+                            "start": a,
+                            "length": b - a,
+                            "text": line,
+                            "id": c["id"] + (f".split{j}" if j else ""),
+                        }
+                    )
             elif kind == "correct" and c["track"] == "captions":
                 c["text"] = op["text"].strip()
                 # Timing corrections are bounded by the supplied source utterance.
@@ -433,17 +524,30 @@ def revise(project, op, root):
                 block = [x for x in p["clips"] if x["group"] == c["group"]]
                 start = min(x["start"] for x in block)
                 beat = {**op["beat"], "id": c["group"]}
+                used = {
+                    t[k]
+                    for t in beat.get("takes", []) + beat.get("broll", [])
+                    for k in ("source", "audio")
+                    if t.get(k)
+                }
                 part = compile_brief(
                     dict(
                         title=p["title"],
                         rate=p["rate"],
-                        sources={k: v["path"] for k, v in p["sources"].items()},
+                        sources={
+                            k: v["path"] for k, v in p["sources"].items() if k in used
+                        },
                         beats=[beat],
                         width=p["width"],
                         height=p["height"],
                     ),
                     root,
                 )
+                if any(
+                    s["sha256"] != p["sources"][k]["sha256"]
+                    for k, s in part["sources"].items()
+                ):
+                    raise ValueError("Source identity changed. Use replace first")
                 if max(x["start"] + x["length"] for x in block) - start != max(
                     x["start"] + x["length"] for x in part["clips"]
                 ):
